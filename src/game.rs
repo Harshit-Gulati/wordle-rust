@@ -1,3 +1,12 @@
+const ANSWERS: &[&str] = &const_str::split!(
+    const_str::trim_ascii!(include_str!("../data/answers.txt")),
+    "\n"
+);
+const VALID_GUESSES: &[&str] = &const_str::split!(
+    const_str::trim_ascii!(include_str!("../data/valid_guesses.txt")),
+    "\n"
+);
+
 #[derive(Copy, Clone, PartialEq, Debug)]
 pub enum LetterFeedback {
     Correct,
@@ -47,20 +56,20 @@ pub fn validate_guess(input: &str) -> Result<String, &'static str> {
         return Err("Guess can only have alphabets!");
     }
 
+    if VALID_GUESSES
+        .binary_search(&cleaned_guess.as_str())
+        .is_err()
+    {
+        return Err("Please guess a valid word!");
+    }
+
     Ok(cleaned_guess)
 }
 
 pub fn get_target_word() -> &'static str {
-    let words = [
-        "apple", "brave", "crane", "dream", "eagle", "flame", "grape", "house", "input", "joker",
-        "knife", "lemon", "magic", "noble", "ocean", "plant", "queen", "radio", "stone", "train",
-        "under", "vivid", "world", "xenon", "youth", "zebra", "alarm", "beach", "charm", "doubt",
-        "early", "fresh", "ghost", "hotel", "ideal", "jolly", "known", "light", "music", "peace",
-    ];
+    let selected_index = rand::random_range(0..ANSWERS.len());
 
-    let selected_index = rand::random_range(0..words.len());
-
-    words[selected_index]
+    ANSWERS[selected_index]
 }
 
 #[cfg(test)]
@@ -149,5 +158,11 @@ mod tests {
     fn test_non_alphabetic() {
         assert!(validate_guess("cr4ne").is_err());
         assert!(validate_guess("cran!").is_err());
+    }
+
+    #[test]
+    fn test_wrong_word() {
+        assert!(validate_guess("zzzzz").is_err());
+        assert!(validate_guess("zxyyx").is_err());
     }
 }
